@@ -7,6 +7,9 @@ const std = @import("std");
 /// combined `test` step that runs the std.testing tests of every module
 /// file against the host target.
 pub fn build(b: *std.Build) void {
+    const optimize = b.standardOptimizeOption(.{});
+    const use_llvm: ?bool = if (optimize == .debug) null else true;
+
     const modules = [_]struct { name: []const u8, src: []const u8 }{
         .{ .name = "root", .src = "src/root.zig" },
         .{ .name = "client", .src = "src/client.zig" },
@@ -30,10 +33,11 @@ pub fn build(b: *std.Build) void {
     for (modules) |m| {
         // addTest takes .root_module rather than legacy .root_source_file.
         const test_mod = b.addTest(.{
+            .use_llvm = use_llvm,
             .root_module = b.createModule(.{
                 .root_source_file = b.path(m.src),
                 .target = b.graph.host,
-                .optimize = .Debug,
+                .optimize = optimize,
             }),
         });
         // addTest's step only compiles; addRunArtifact actually executes the
@@ -51,10 +55,11 @@ pub fn build(b: *std.Build) void {
     // conflict: they use relative imports, so each is already part of the
     // root module's file set.
     const integration_test = b.addTest(.{
+        .use_llvm = use_llvm,
         .root_module = b.createModule(.{
             .root_source_file = b.path("tests/integration.zig"),
             .target = b.graph.host,
-            .optimize = .Debug,
+            .optimize = optimize,
         }),
     });
     // std.c.getenv (used to read OCI_TEST_REGISTRY) needs libc.
@@ -69,10 +74,11 @@ pub fn build(b: *std.Build) void {
     // anonymous) and are NOT part of the default `test` step. Run with
     // `zig build smoke-test`.
     const smoke_test = b.addTest(.{
+        .use_llvm = use_llvm,
         .root_module = b.createModule(.{
             .root_source_file = b.path("tests/smoke.zig"),
             .target = b.graph.host,
-            .optimize = .Debug,
+            .optimize = optimize,
         }),
     });
     // std.c.getenv (used to read OCI_SMOKE_REF) needs libc.
