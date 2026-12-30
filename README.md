@@ -132,10 +132,8 @@ zig build integration-test  # integration tests against a local zot registry
 
 Debug tests allow Zig to select a native backend where supported. Optimized
 test builds explicitly use LLVM. This is a source-only library: consumers
-continue to select their own target, optimization mode and backend. On
-supported Linux x86-64 setups, try `zig build test -fincremental --watch`
-for local edits; use the normal Debug test command where incremental support
-is unavailable (including macOS/ARM64).
+continue to select their own target, optimization mode and backend. Use
+ordinary `zig build test` runs to validate local edits.
 
 Integration tests require a running [zot](https://zotregistry.dev/) registry
 at `127.0.0.1:5000` with the test content pushed via `tests/setup.sh` (see
